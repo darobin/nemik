@@ -108,3 +108,14 @@ by default the count from the last run before the start date, or the first run
 if that is already in the window), `file` (`nanowrimo.json`), and `today` (a
 `YYYY-MM-DD` override, mostly for testing). Run it at least once before the
 start date so the baseline is captured from the live document.
+
+A break is declared with `hiatus`: `day` is the first day off, counted from
+day 1, and `days` is how long it lasts. Pass a list for several breaks.
+
+```js
+  .nanowrimo({ start: '2026-11-01', perDay: 2000, hiatus: { day: 5, days: 10 } })
+```
+
+The clock stops for those days: the goal stays at `days` writing days, the
+expected count does not move during the break, and the end date slides by
+its length (shown in the report). Words written during a break still count.
