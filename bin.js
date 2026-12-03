@@ -6,6 +6,7 @@ import { readFile } from "node:fs/promises";
 import { program } from 'commander';
 import { setupAndRun } from "./lib/engine.js";
 import { addCredentials, generateGoogleToken, regenerateGoogleToken } from "./lib/credentials.js";
+import { readSecret } from "./lib/read-secret.js";
 import makeRel from './lib/rel.js';
 import chalk from 'chalk';
 
@@ -20,22 +21,23 @@ program
 
 // credentials management
 const credentials = program.command('credentials');
+// Secrets are prompted for (or read from stdin when piped), never given as arguments.
 credentials
   .command('set')
+  .description('store a password; you are asked for it, or it is read from stdin')
   .argument('<service>', 'the key for which these credentials are for')
   .argument('<account>')
-  .argument('<password>')
-  .action(async (service, account, password) => {
-    await addCredentials(service, account, password);
+  .action(async (service, account) => {
+    await addCredentials(service, account, await readSecret('password'));
   })
 ;
 credentials
   .command('gdoc')
+  .description('store a Google OAuth client; you are asked for its secret, or it is read from stdin')
   .argument('<service>', 'the key for which these credentials are for')
   .argument('<clientId>', 'the Google client ID')
-  .argument('<clientSecret>', 'the Google client secret')
-  .action(async (service, clientId, clientSecret) => {
-    await generateGoogleToken(service, clientId, clientSecret);
+  .action(async (service, clientId) => {
+    await generateGoogleToken(service, clientId, await readSecret('Google client secret'));
   })
 ;
 credentials

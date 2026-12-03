@@ -4,9 +4,18 @@ All purpose document generator.
 
 ## Google Docs setup
 
-Store the OAuth client ID and secret once; this opens a browser to authorise nemik:
+Store the OAuth client ID and secret once; this asks for the client secret, then
+opens a browser to authorise nemik:
 
-    nemik credentials gdoc gdoc-rb <clientId> <clientSecret>
+    nemik credentials gdoc gdoc-rb <clientId>
+
+The secret is never given as an argument, so that it stays out of your shell
+history. What you type at the prompt isn't shown. You can also pipe it in, for
+instance from a password manager:
+
+    op read "op://Private/nemik/client secret" | nemik credentials gdoc gdoc-rb <clientId>
+
+`nemik credentials set <service> <account>` takes its password the same way.
 
 After that, running a draft takes care of itself: access tokens are refreshed
 silently, and if Google drops the authorisation, nemik reopens the browser to
