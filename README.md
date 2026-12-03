@@ -119,3 +119,33 @@ day 1, and `days` is how long it lasts. Pass a list for several breaks.
 The clock stops for those days: the goal stays at `days` writing days, the
 expected count does not move during the break, and the end date slides by
 its length (shown in the report). Words written during a break still count.
+
+## Pace tracker
+
+`.pace()` is the open-ended version: so many words a day, starting on a given
+date, until the document reaches a total. There is no deadline, the report
+tells you when you land.
+
+```js
+  .pace({ start: '2026-12-03', perDay: 1000, goal: 70_000 })
+```
+
+Each run prints the words written since the start, how far ahead or behind
+the pace you are, progress towards the total, today's words, the average, and
+the date you finish at the current average next to the date the expected pace
+gives. Once the document reaches `goal` it says so and stops scoring.
+
+Options: `goal` (required, the total word count to reach), `start` (defaults
+to today), `perDay` (1000), `baseline` (the count the pace starts from; by
+default the last reading before `start`, or the first one after), `file`
+(`pace.txt`) and `today`.
+
+The state is built to be shared between machines through git. `pace.txt` is
+append-only, one `<timestamp> <words>` line per reading, written when the
+count changes or on the first run of a day. nemik adds `pace.txt merge=union`
+to the `.gitattributes` next to it, so when two machines have both recorded
+before syncing, git keeps both sets of lines instead of raising a conflict.
+Lines are sorted by timestamp when read, a day's count is its latest reading,
+and anything that isn't a reading is ignored. Commit `.gitattributes` along
+with the log (it is not called `pace.log` because `*.log` is so often ignored). Runs with `--cache` report but don't record, since a cached
+document can be older than what another machine already logged.
